@@ -1,0 +1,23 @@
+Thank you for installing {{ .Chart.Name }}!
+
+Your release is named {{ .Release.Name }} and is deployed in namespace {{ .Release.Namespace }}.
+
+Controller Configuration:
+  Pod Selector:     {{ .Values.controller.podSelector }}
+  Cron Expression:  {{ .Values.controller.cronExpression }}
+  Watch Namespace:  {{ include "restart-controller.namespace" . }}
+
+The restart controller will automatically restart pods matching the selector on the configured schedule.
+
+To verify the controller is running:
+  kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/name={{ include "restart-controller.name" . }}
+
+To view controller logs:
+  kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/name={{ include "restart-controller.name" . }} -f
+
+To customize the configuration:
+  helm upgrade {{ .Release.Name }} {{ .Chart.Name }} \
+    --set controller.podSelector="your-label=value" \
+    --set controller.cronExpression="0 3 * * *"
+
+For more information, visit: {{ .Chart.Home }}

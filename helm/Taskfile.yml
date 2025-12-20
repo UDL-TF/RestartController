@@ -1,0 +1,134 @@
+version: '3'
+
+vars:
+  CHART_REPO: ghcr.io/udl-tf/charts
+  CHART_VERSION:
+    sh: grep '^version:' Chart.yaml | awk '{print $2}'
+  CHART_NAME:
+    sh: grep '^name:' Chart.yaml | awk '{print $2}'
+
+tasks:
+  lint:
+    desc: Lint Helm chart
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm lint .
+
+  template:
+    desc: Render Helm templates
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm template {{.CHART_NAME}} .
+
+  template-debug:
+    desc: Render Helm templates with debug output
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm template {{.CHART_NAME}} . --debug
+
+  dry-run:
+    desc: Dry run Helm installation
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm install {{.CHART_NAME}} . --dry-run --debug
+
+  package:
+    desc: Package Helm chart
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - mkdir -p ../dist
+      - helm package . -d ../dist
+
+  push:
+    desc: Push Helm chart to OCI registry
+    deps: [package]
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm push ../dist/{{.CHART_NAME}}-{{.CHART_VERSION}}.tgz oci://{{.CHART_REPO}}
+
+  test-values:
+    desc: Test chart with different value configurations
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - echo "Testing with default values..."
+      - helm template {{.CHART_NAME}} . > /dev/null
+      - echo "✓ Default values passed"
+      - echo "Testing with custom pod selector..."
+      - helm template {{.CHART_NAME}} . --set controller.podSelector="app=test" > /dev/null
+      - echo "✓ Custom pod selector passed"
+      - echo "Testing with custom cron..."
+      - helm template {{.CHART_NAME}} . --set controller.cronExpression="0 */6 * * *" > /dev/null
+      - echo "✓ Custom cron passed"
+      - echo "Testing with custom namespace..."
+      - helm template {{.CHART_NAME}} . --set controller.namespace="custom-ns" > /dev/null
+      - echo "✓ Custom namespace passed"
+      - echo "Testing with resource limits..."
+      - helm template {{.CHART_NAME}} . --set resources.limits.cpu="200m" > /dev/null
+      - echo "✓ Resource limits passed"
+      - echo "All value tests passed!"
+
+  install:
+    desc: Install Helm chart to local cluster
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm upgrade --install {{.CHART_NAME}} . --namespace {{.CHART_NAME}} --create-namespace
+
+  install-dev:
+    desc: Install Helm chart with dev settings
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - |
+        helm upgrade --install {{.CHART_NAME}} . \
+          --namespace {{.CHART_NAME}} \
+          --create-namespace \
+          --set image.pullPolicy=Never \
+          --set image.tag=latest
+
+  uninstall:
+    desc: Uninstall Helm chart from local cluster
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm uninstall {{.CHART_NAME}} --namespace {{.CHART_NAME}}
+
+  status:
+    desc: Show Helm release status
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm status {{.CHART_NAME}} --namespace {{.CHART_NAME}}
+
+  values:
+    desc: Show computed values
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm get values {{.CHART_NAME}} --namespace {{.CHART_NAME}}
+
+  all-values:
+    desc: Show all values (including defaults)
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm get values {{.CHART_NAME}} --namespace {{.CHART_NAME}} --all
+
+  upgrade:
+    desc: Upgrade existing installation
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm upgrade {{.CHART_NAME}} . --namespace {{.CHART_NAME}}
+
+  all:
+    desc: Run all Helm checks and tests
+    cmds:
+      - task: lint
+      - task: test-values
+      - task: template
+
+  docs:
+    desc: Generate helm-docs (requires helm-docs installed)
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - helm-docs
+
+  clean:
+    desc: Clean generated packages
+    dir: '{{.TASKFILE_DIR}}'
+    cmds:
+      - rm -f ../dist/{{.CHART_NAME}}-*.tgz

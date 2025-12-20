@@ -1,0 +1,14 @@
+apiVersion: v2
+name: restart-controller
+description: A Kubernetes controller that restarts pods on a schedule
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - kubernetes
+  - controller
+  - restart
+  - scheduler
+maintainers:
+  - name: UDL-TF
+home: https://github.com/UDL-TF/RestartController
