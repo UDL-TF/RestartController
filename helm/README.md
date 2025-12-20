@@ -140,6 +140,7 @@ The controller requires the following permissions in the target namespace:
 
 - `get`, `list`, `watch`, `delete` on `pods`
 - `get` on `pods/status`
+- `get`, `list`, `patch` on `deployments`, `statefulsets`, `daemonsets`, `replicasets` (apps API group)
 
 These are automatically created when `rbac.create=true`.
 
