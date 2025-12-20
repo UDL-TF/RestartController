@@ -48,10 +48,10 @@ graph TB
     API --> DSet
     API --> RSet
 
-    style Main fill:#4a90e2
-    style Cron fill:#f5a623
-    style RestartCtrl fill:#7ed321
-    style API fill:#bd10e0
+    style Main fill:#1e3a8a
+    style Cron fill:#92400e
+    style RestartCtrl fill:#065f46
+    style API fill:#6b21a8
 ```
 
 ## How It Works
@@ -94,9 +94,9 @@ graph LR
     E --> E2
     E --> E3
 
-    style A fill:#4a90e2
-    style C fill:#7ed321
-    style E fill:#f5a623
+    style A fill:#1e3a8a
+    style C fill:#065f46
+    style E fill:#92400e
 ```
 
 ### Execution Flow
@@ -147,11 +147,11 @@ flowchart TD
     Shutdown([Graceful Shutdown]) --> StopCron[Stop Cron Scheduler]
     StopCron --> End([Exit])
 
-    style Start fill:#4a90e2
-    style Execute fill:#f5a623
-    style CheckKind fill:#bd10e0
-    style Complete fill:#7ed321
-    style Shutdown fill:#d0021b
+    style Start fill:#1e3a8a
+    style Execute fill:#92400e
+    style CheckKind fill:#6b21a8
+    style Complete fill:#065f46
+    style Shutdown fill:#7f1d1d
 ```
 
 ### Restart Mechanism Detail
@@ -236,11 +236,11 @@ graph TD
     DS --> |Add Annotation| DS1[Rolling Restart]
     RS --> |Scale Down/Up| RS1[Full Restart]
 
-    style Controller fill:#4a90e2
-    style Deploy1 fill:#7ed321
-    style SS1 fill:#7ed321
-    style DS1 fill:#7ed321
-    style RS1 fill:#f5a623
+    style Controller fill:#1e3a8a
+    style Deploy1 fill:#065f46
+    style SS1 fill:#065f46
+    style DS1 fill:#065f46
+    style RS1 fill:#92400e
 ```
 
 ### Restart Methods
@@ -322,10 +322,10 @@ graph LR
         F --> G[Optimal Performance]
     end
 
-    style A fill:#4a90e2
-    style D fill:#7ed321
-    style E fill:#f5a623
-    style G fill:#7ed321
+    style A fill:#1e3a8a
+    style D fill:#065f46
+    style E fill:#92400e
+    style G fill:#065f46
 ```
 
 ## Development
