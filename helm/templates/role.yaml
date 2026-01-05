@@ -14,5 +14,5 @@ rules:
   verbs: ["get"]
 - apiGroups: ['apps']
   resources: ['deployments', 'statefulsets', 'daemonsets', 'replicasets']
-  verbs: ['get', 'list', 'patch']
+  verbs: ['get', 'list', 'patch', 'update']
 {{- end }}
